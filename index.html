@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d10">
+  <title>MTC HUB · Key System</title>
+  <style>
+    /* ===== GLOBAL RESET & BASE ===== */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+    html,body{overflow-x:hidden}
+    body{background:#ffffff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+
+    /* ===== MAIN (KEY VERIFY) ===== */
+    main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+    .key-card{background:#ffffff;border-radius:24px;padding:2.5rem 2rem;width:100%;max-width:440px;box-shadow:0 12px 30px rgba(0,0,0,.05),0 4px 8px rgba(0,0,0,.02);border:1px solid #f0f0f0;text-align:center}
+    .brand{font-size:1.8rem;font-weight:700;letter-spacing:-.02em;color:#1a1a1a;margin-bottom:.5rem}
+    .brand-accent{color:#0b5ed7;font-weight:700}
+    .subhead{font-size:.95rem;color:#5a5a5a;margin-bottom:2.25rem;border-bottom:1px solid #eaeef2;padding-bottom:1rem}
+    .label-text{display:block;text-align:left;font-size:.9rem;font-weight:500;color:#2c3e50;margin-bottom:.5rem;letter-spacing:.3px}
+    .key-input{width:100%;padding:1rem 1.2rem;font-size:1rem;border:1.5px solid #e0e6ed;border-radius:14px;outline:none;transition:border-color .2s,box-shadow .2s;background:#fff;color:#1a1a1a;font-family:'SF Mono','Fira Code',monospace;letter-spacing:.5px}
+    .key-input:focus{border-color:#0b5ed7;box-shadow:0 0 0 3px rgba(11,94,215,.15)}
+    .key-input::placeholder{color:#b0b8c2;font-family:system-ui,-apple-system,sans-serif;font-size:.95rem;letter-spacing:normal}
+    .verify-btn{background:#0b5ed7;color:#fff;border:none;width:100%;padding:1rem;font-size:1.05rem;font-weight:600;border-radius:14px;margin-top:1.5rem;cursor:pointer;transition:background-color .2s,transform .1s,box-shadow .2s;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:.5rem;box-shadow:0 6px 14px rgba(11,94,215,.25)}
+    .verify-btn:hover{background:#0a4eb8;box-shadow:0 8px 18px rgba(11,94,215,.35)}
+    .verify-btn:active{transform:scale(.98);box-shadow:0 2px 8px rgba(11,94,215,.3)}
+    .feedback{margin-top:1.25rem;font-size:.9rem;min-height:1.5rem;color:#0b5ed7;font-weight:500}
+
+    /* ===== ADMIN PANEL SECTION (3 lines down) ===== */
+    .admin-panel-section{margin-top:2.5rem;padding-top:1.5rem;border-top:1px dashed #d0dae8}
+    .admin-links{display:flex;flex-direction:column;gap:.65rem;align-items:center}
+    .admin-link{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;color:#0b5ed7;text-decoration:none;font-size:.9rem;font-weight:500;padding:.45rem 1.2rem;border-radius:40px;transition:background-color .2s,color .2s,box-shadow .2s;background-color:#f8faff;width:100%;max-width:260px;border:1px solid #e0e9f5}
+    .admin-link:hover{background-color:#0b5ed7;color:#fff;border-color:#0b5ed7;box-shadow:0 6px 14px rgba(11,94,215,.18)}
+    .admin-link svg{stroke:currentColor;fill:none;width:16px;height:16px}
+    .admin-label{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:#8d9db0;margin-bottom:.75rem;font-weight:600}
+
+    /* ===== FOOTER ===== */
+    footer{background-color:#0b5ed7;color:#fff;text-align:center;padding:1.5rem 1rem;font-size:.95rem;font-weight:500;letter-spacing:.5px;width:100%;margin-top:auto}
+    footer span{opacity:.9;font-weight:400}
+
+    /* ==========================================================
+       ADMIN PANEL (full-screen overlay, dark theme)
+    ========================================================== */
+    .admin-overlay{
+      position:fixed;inset:0;z-index:9000;
+      background:rgba(8,10,12,.97);backdrop-filter:blur(8px);
+      display:flex;align-items:flex-start;justify-content:center;
+      padding:1.5rem;padding-bottom:max(1.5rem,env(safe-area-inset-bottom));
+      overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease;
+    }
+    .admin-overlay.open{opacity:1;visibility:visible}
+
+    .admin-shell{max-width:1200px;width:100%;margin:auto}
+
+    /* ===== LOGIN SCREEN ===== */
+    .login-card{width:100%;max-width:420px;margin:2rem auto;background:#121417;border-radius:2rem;border:1px solid #2e333b;box-shadow:0 25px 60px -10px rgba(0,0,0,.9),0 0 0 1px #2a2e35;padding:2.25rem 2rem;animation:popIn .3s cubic-bezier(.2,.9,.3,1.2)}
+    @keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .login-logo{display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.35rem;text-align:center;flex-wrap:wrap;color:#eef2f6}
+    .login-logo .red-bold{color:#ff3b3b;text-shadow:0 0 12px rgba(255,59,59,.5)}
+    .login-sub{text-align:center;color:#7e889b;font-size:.85rem;margin-bottom:1.75rem;display:flex;align-items:center;justify-content:center;gap:.4rem}
+    .login-field{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+    .login-field label{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#7e889b}
+    .login-field input{background:#1a1e24;border:1px solid #2a303a;color:#eef2f6;padding:.9rem 1rem;border-radius:14px;font-size:1rem;outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+    .login-field input:focus{border-color:#ff3b3b;box-shadow:0 0 0 3px rgba(255,59,59,.15)}
+    .login-field input::placeholder{color:#5b6579}
+    .password-wrap{position:relative}
+    .password-wrap input{padding-right:3rem}
+    .toggle-pass{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);background:transparent;border:none;color:#7e889b;cursor:pointer;font-size:1.1rem;padding:.4rem .6rem;border-radius:8px;transition:.12s}
+    .toggle-pass:hover{background:#2a303a;color:#fff}
+    .login-err{background:#2a1a1a;border:1px solid #4a2a2a;color:#ffb3b3;font-size:.82rem;font-weight:500;padding:.65rem .9rem;border-radius:10px;margin-bottom:1rem;display:none;align-items:center;gap:.4rem}
+    .login-err.show{display:flex}
+    .login-btn{width:100%;background:#ff3b3b;border:1px solid #ff5e5e;color:#0b0d10;font-weight:800;padding:1rem;border-radius:40px;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:transform .1s,background .15s;letter-spacing:.01em}
+    .login-btn:hover{background:#ff5e5e;box-shadow:0 0 22px rgba(255,59,59,.45)}
+    .login-btn:active{transform:scale(.97)}
+    .login-btn:disabled{opacity:.6;cursor:not-allowed}
+
+    /* ===== ADMIN PANEL BODY ===== */
+    .admin-panel{display:none;background:#121417;border-radius:2rem;box-shadow:0 25px 50px -8px rgba(0,0,0,.8),0 0 0 1px #2a2e35;overflow:hidden;border:1px solid #2e333b;animation:fadeIn .25s ease}
+    .admin-panel.visible{display:block}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+    .header{padding:1.75rem 2rem;background:#0e1013;border-bottom:1px solid #262b33;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+    .header h1{font-size:2rem;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;color:#eef2f6}
+    .red-bold{color:#ff3b3b;font-weight:800;text-shadow:0 0 10px rgba(255,59,59,.4)}
+    .badge{background:#1e2329;color:#cbd5e1;padding:.25rem .9rem;border-radius:40px;font-size:.85rem;font-weight:500;border:1px solid #2f3640;margin-left:.5rem}
+    .stats{display:flex;gap:.75rem;margin-left:auto;align-items:center;flex-wrap:wrap}
+    .stat-item{background:#1a1e24;padding:.5rem 1.2rem;border-radius:40px;font-size:.9rem;font-weight:500;color:#9aa4b8;border:1px solid #2a2f38}
+    .stat-item span{color:#ff5e5e;font-weight:700;margin-right:.25rem}
+    .logout-btn{background:#1f1717;border:1px solid #3d2a2a;color:#ff7e7e;padding:.5rem 1.1rem;border-radius:40px;font-size:.85rem;font-weight:600;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.4rem}
+    .logout-btn:hover{background:#3d1f1f;border-color:#ff3b3b;color:#ffb3b3}
+    .logout-btn:active{transform:scale(.96)}
+
+    .content{padding:2rem}
+    .category-tabs{display:flex;gap:.4rem;margin-bottom:2rem;background:#0e1013;padding:.4rem;border-radius:60px;border:1px solid #262b33;width:fit-content;max-width:100%;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+    .category-tabs::-webkit-scrollbar{display:none}
+    .tab-btn{background:transparent;border:none;color:#7e889b;padding:.7rem 1.6rem;border-radius:40px;font-size:.9rem;font-weight:600;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:.5rem;white-space:nowrap;flex-shrink:0}
+    .tab-btn.active{background:#ff3b3b;color:#0b0d10;box-shadow:0 0 20px rgba(255,59,59,.3)}
+    .tab-btn:not(.active):hover{background:#1f252d;color:#cbd5e1}
+    .tab-btn:active{transform:scale(.97)}
+
+    .tab-panel{display:none}
+    .tab-panel.active{display:block;animation:fadeIn .15s ease}
+
+    .create-card{background:#0e1013;border-radius:1.5rem;border:1px solid #262b33;padding:1.75rem;margin-bottom:2rem}
+    .section-title{display:flex;align-items:center;gap:.6rem;margin-bottom:1.25rem}
+    .section-title h2{font-size:1.3rem;font-weight:600;color:#eef2f6}
+    .section-title .icon{background:#ff3b3b;color:#0b0d10;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:700;flex-shrink:0}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:1rem;align-items:end}
+    .field{display:flex;flex-direction:column;gap:.4rem}
+    .field label{font-size:.8rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:#7e889b}
+    .field input,.field select,.field textarea{background:#1a1e24;border:1px solid #2a303a;color:#eef2f6;padding:.85rem 1rem;border-radius:14px;font-size:1rem;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit;width:100%}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:#ff3b3b;box-shadow:0 0 0 3px rgba(255,59,59,.15)}
+    .field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%237e889b' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%237e889b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.4rem}
+    .field textarea{resize:vertical;min-height:90px}
+
+    .btn-primary{background:#ff3b3b;border:none;color:#0b0d10;font-weight:700;padding:.85rem 2rem;border-radius:40px;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:transform .1s,background .15s;white-space:nowrap;border:1px solid #ff5e5e}
+    .btn-primary:hover{background:#ff5e5e;box-shadow:0 0 18px rgba(255,59,59,.4)}
+    .btn-primary:active{transform:scale(.96)}
+    .btn-primary.blue{background:#3b82ff;border-color:#5e9eff}
+    .btn-primary.blue:hover{background:#5e9eff;box-shadow:0 0 18px rgba(59,130,255,.4)}
+    .btn-secondary{background:#1a1e24;border:1px solid #2e343e;color:#cbd5e1;font-weight:600;padding:.85rem 1.6rem;border-radius:40px;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:transform .1s,background .15s}
+    .btn-secondary:hover{background:#262c36;border-color:#4a5463}
+    .btn-secondary:active{transform:scale(.96)}
+    .btn-secondary.danger{color:#ff7e7e;border-color:#3d2a2a;background:#1f1717}
+    .btn-secondary.danger:hover{background:#3d1f1f;color:#ffb3b3;border-color:#ff3b3b}
+
+    .key-table-container{background:#0e1013;border-radius:1.5rem;border:1px solid #262b33;overflow:hidden}
+    .table-header{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 1.75rem;border-bottom:1px solid #262b33;flex-wrap:wrap;gap:1rem}
+    .table-header h2{font-size:1.2rem;font-weight:600;color:#eef2f6;display:flex;align-items:center;gap:.5rem}
+    .table-header h2 span{background:#1f252d;border-radius:40px;padding:.2rem .8rem;font-size:.8rem;color:#a6b0c2;font-weight:500}
+    .search-box{background:#1a1e24;border:1px solid #2a303a;border-radius:40px;padding:.5rem 1rem;display:flex;align-items:center;gap:.4rem;color:#7e889b}
+    .search-box input{background:transparent;border:none;outline:none;color:#eef2f6;font-size:.9rem;width:180px}
+    .search-box input::placeholder{color:#5b6579}
+    .table-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
+    th{text-align:left;padding:1rem 1.75rem;background:#101317;color:#8892a8;font-weight:500;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #242a32;white-space:nowrap}
+    td{padding:1rem 1.75rem;border-bottom:1px solid #1d2128;color:#cbd5e1;vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:#13171d}
+    .key-code{font-family:'SF Mono','Fira Code',monospace;font-weight:600;color:#ff7e7e;letter-spacing:.5px;background:#1b1f26;padding:.25rem .75rem;border-radius:40px;display:inline-block;font-size:.85rem;border:1px solid #2e343e;white-space:nowrap}
+    .validity-badge{display:inline-flex;align-items:center;gap:.3rem;background:#1e2a2a;padding:.25rem .8rem;border-radius:40px;font-size:.8rem;font-weight:500;color:#7ed4b0;border:1px solid #2a4a3a;white-space:nowrap}
+    .validity-badge.permanent{background:#2a1e1e;color:#ffb3b3;border-color:#4a2a2a}
+    .validity-badge.custom{background:#1e1f2a;color:#b3b3ff;border-color:#2a2a4a}
+    .actions{display:flex;gap:.6rem;align-items:center}
+    .btn-icon{background:#1a1e24;border:1px solid #2e343e;color:#a6b0c2;padding:.5rem .9rem;border-radius:40px;font-size:.8rem;font-weight:500;cursor:pointer;transition:transform .08s,background .12s,border-color .12s,color .12s;display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+    .btn-icon:hover:not(:disabled){background:#262c36;color:#fff;border-color:#4a5463}
+    .btn-icon:active:not(:disabled){transform:scale(.92)}
+    .btn-icon.delete{color:#ff7e7e;border-color:#3d2a2a;background:#1f1717}
+    .btn-icon.delete:hover:not(:disabled){background:#3d1f1f;color:#ffb3b3;border-color:#ff3b3b}
+    .btn-icon:disabled{opacity:.35;cursor:not-allowed}
+    .empty-row td{text-align:center;padding:3rem;color:#5b6579;font-style:italic}
+
+    .toast-message{position:fixed;bottom:2rem;right:2rem;background:#1f252d;border-left:6px solid #ff3b3b;padding:1rem 1.8rem;border-radius:12px;color:#eef2f6;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.6);transform:translateY(150%);transition:transform .18s ease-out;z-index:9999;border:1px solid #2a303a;border-left-width:6px;max-width:340px;display:flex;align-items:center;gap:.75rem}
+    .toast-message.show{transform:translateY(0)}
+    .toast-close{background:transparent;border:none;color:#7e889b;font-size:1.1rem;cursor:pointer;margin-left:auto;line-height:1;padding:.1rem .3rem;border-radius:4px}
+    .toast-close:hover{color:#fff;background:#2a303a}
+
+    /* Responsive */
+    @media (max-width:720px){
+      .admin-overlay{padding:.75rem;padding-bottom:max(.75rem,env(safe-area-inset-bottom))}
+      .admin-panel{border-radius:1.25rem}
+      .header{padding:1rem 1.1rem;gap:.6rem}
+      .header h1{font-size:1.35rem;gap:.4rem;line-height:1.25}
+      .badge{font-size:.7rem;padding:.2rem .65rem;margin-left:.25rem}
+      .stats{margin-left:0;width:100%;gap:.5rem}
+      .stat-item{flex:1;text-align:center;font-size:.8rem;padding:.4rem .6rem}
+      .content{padding:1rem}
+      .form-grid{grid-template-columns:1fr}
+      .login-card{padding:1.75rem 1.5rem;margin:1rem auto}
+      .login-logo{font-size:1.35rem}
+      .toast-message{right:.75rem;left:.75rem;bottom:1rem;max-width:none}
+      .btn-primary{width:100%}
+      .actions{flex-wrap:wrap}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== PUBLIC KEY VERIFY PAGE ===== -->
+  <main>
+    <div class="key-card">
+      <div class="brand">MTC <span class="brand-accent">HUB</span></div>
+      <div class="subhead">Key System</div>
+
+      <label class="label-text" for="keyInput">Enter Your Key</label>
+      <input type="text" id="keyInput" class="key-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+
+      <button class="verify-btn" id="verifyBtn">
+        <span>Verify key</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+
+      <div class="feedback" id="feedbackMessage"></div>
+
+      <!-- ADMIN PANEL ACCESS (3 lines down) -->
+      <div class="admin-panel-section">
+        <div class="admin-label">Admin Panel</div>
+        <div class="admin-links">
+          <a href="#" class="admin-link" id="openAdminPanel">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            Admin Login
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== BLUE FOOTER ===== -->
+  <footer>MTC HUB Key System <span>•</span> Secure verification</footer>
+
+  <!-- ==========================================================
+       ADMIN PANEL OVERLAY (hidden by default, opened via link)
+  ========================================================== -->
+  <div class="admin-overlay" id="adminOverlay">
+    <div class="admin-shell">
+
+      <!-- ===== LOGIN SCREEN ===== -->
+      <div class="login-card" id="loginCard">
+        <div class="login-logo">MTC <span class="red-bold">HUB</span></div>
+        <div class="login-sub"><span class="lock">🔒</span> Admin Access Only</div>
+
+        <div class="login-err" id="loginError">❌ Invalid credentials. Try again.</div>
+
+        <div class="login-field">
+          <label for="adminUser">Username</label>
+          <input type="text" id="adminUser" placeholder="admin" autocomplete="username">
+        </div>
+
+        <div class="login-field">
+          <label for="adminPass">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password">
+            <button class="toggle-pass" id="togglePass" type="button" aria-label="Show password">👁️</button>
+          </div>
+        </div>
+
+        <button class="login-btn" id="loginBtn">🔓 Enter Admin Panel</button>
+        <button class="btn-secondary" id="closeLoginBtn" style="width:100%;margin-top:.75rem;">← Back to Key System</button>
+      </div>
+
+      <!-- ===== ADMIN PANEL BODY ===== -->
+      <div class="admin-panel" id="adminPanel">
+        <div class="header">
+          <h1>MTC <span class="red-bold">HUB</span> <span class="badge">ADMIN</span></h1>
+          <div class="stats">
+            <div class="stat-item"><span id="statTotal">0</span> Keys</div>
+            <div class="stat-item"><span id="statActive">0</span> Active</div>
+            <button class="logout-btn" id="logoutBtn">🚪 Logout</button>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- TABS -->
+          <div class="category-tabs">
+            <button class="tab-btn active" data-tab="keys">🔑 Keys</button>
+            <button class="tab-btn" data-tab="create">➕ Create Key</button>
+          </div>
+
+          <!-- ===== KEYS TAB ===== -->
+          <div class="tab-panel active" id="tab-keys">
+            <div class="key-table-container">
+              <div class="table-header">
+                <h2>All Keys <span id="keyCount">0</span></h2>
+                <div class="search-box">
+                  🔍 <input type="text" id="searchKeys" placeholder="S
